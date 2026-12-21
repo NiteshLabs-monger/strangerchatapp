@@ -9,7 +9,7 @@ type IncomingEvent struct {
 }
 
 // MatchRequest holds the user's profile and partner filter preferences
-type MatchRequest struct {
+type MatchPrefs struct {
 	MyGender         string   `json:"myGender"`         // "male" | "female" | "other"
 	MyAge            int      `json:"myAge"`            // 18 - 99
 	MyCountry        string   `json:"myCountry"`        // 2-letter ISO code e.g. "IN", "US"
@@ -18,4 +18,9 @@ type MatchRequest struct {
 	MaxAge           int      `json:"maxAge"`           // 18 - 99
 	PreferredCountry string   `json:"preferredCountry"` // "ANY" or 2-letter ISO code
 	Interests        []string `json:"interests"`        // Max 6 tags
+}
+
+type MatchRequest struct {
+	Type  string     `json:"type"`
+	Prefs MatchPrefs `json:"preferences"`
 }

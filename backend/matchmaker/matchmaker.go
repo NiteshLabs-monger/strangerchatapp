@@ -18,7 +18,7 @@ type Peer interface {
 type QueueEntry struct {
 	UserID   string
 	Conn     Peer
-	Prefs    models.MatchRequest
+	Prefs    models.MatchPrefs
 	JoinedAt time.Time
 }
 
@@ -38,18 +38,22 @@ func NewMatchmaker() *Matchmaker {
 	}
 }
 
-func ValidateAndSanitize(req *models.MatchRequest) error {
+func ValidateAndSanitize(req *models.MatchPrefs) error {
 	req.MyGender = strings.ToLower(strings.TrimSpace(req.MyGender))
+
 	switch req.MyGender {
 	case "male", "female", "other":
+
 	default:
 		return errors.New("invalid myGender value")
 	}
 
 	req.PreferredGender = strings.ToLower(strings.TrimSpace(req.PreferredGender))
+
 	if req.PreferredGender == "" {
 		req.PreferredGender = "any"
 	}
+
 	switch req.PreferredGender {
 	case "any", "male", "female":
 	default:
@@ -99,7 +103,7 @@ func ValidateAndSanitize(req *models.MatchRequest) error {
 	return nil
 }
 
-func isMutuallyCompatible(a, b models.MatchRequest) bool {
+func isMutuallyCompatible(a, b models.MatchPrefs) bool {
 	aAcceptsBGender := a.PreferredGender == "any" || a.PreferredGender == b.MyGender
 	bAcceptsAGender := b.PreferredGender == "any" || b.PreferredGender == a.MyGender
 	if !aAcceptsBGender || !bAcceptsAGender {

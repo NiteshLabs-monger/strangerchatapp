@@ -1,12 +1,11 @@
 package main
 
 import (
+	"backend/matchmaker"
+	"backend/ws"
 	"log"
 	"net/http"
 	"os"
-
-	"backend/matchmaker"
-	"backend/ws"
 )
 
 func main() {

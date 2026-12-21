@@ -10,7 +10,6 @@ type Client struct {
 	ID      string
 	Conn    *websocket.Conn
 	partner *Client
-	roomID  string
 	writeMu sync.Mutex
 	stateMu sync.Mutex
 }
@@ -40,11 +39,11 @@ func (c *Client) SendRaw(data []byte) {
 	_ = c.Conn.WriteMessage(websocket.TextMessage, data)
 }
 
-func (c *Client) SetPartner(partner *Client, roomID string) {
+func (c *Client) SetPartner(partner *Client) {
 	c.stateMu.Lock()
 	defer c.stateMu.Unlock()
 	c.partner = partner
-	c.roomID = roomID
+
 }
 
 func (c *Client) GetPartner() *Client {
@@ -58,6 +57,5 @@ func (c *Client) ClearPartner() *Client {
 	defer c.stateMu.Unlock()
 	old := c.partner
 	c.partner = nil
-	c.roomID = ""
 	return old
 }

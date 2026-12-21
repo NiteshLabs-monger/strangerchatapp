@@ -1,15 +1,15 @@
 package ws
 
 import (
+	"backend/matchmaker"
+	"backend/models"
 	"encoding/json"
+
 	"log"
 	"net/http"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
-
-	"backend/matchmaker"
-	"backend/models"
 )
 
 var upgrader = websocket.Upgrader{
@@ -55,14 +55,15 @@ func ServeWS(hub *Hub, mm *matchmaker.Matchmaker, w http.ResponseWriter, r *http
 		}
 
 		switch event.Type {
-		case "find_match":
+		case "find_match", "skip":
+
 			// If user was already chatting, notify old partner before searching again
 			if oldPartner := client.ClearPartner(); oldPartner != nil {
 				oldPartner.ClearPartner()
 				oldPartner.SendJSON(map[string]any{"type": "partner_disconnected"})
 			}
 
-			var req models.MatchRequest
+			var req models.MatchPrefs
 			if err := json.Unmarshal(event.Payload, &req); err != nil {
 				client.SendJSON(map[string]any{"type": "error", "message": "Invalid filter payload"})
 				continue
@@ -73,6 +74,7 @@ func ServeWS(hub *Hub, mm *matchmaker.Matchmaker, w http.ResponseWriter, r *http
 				Conn:   client,
 				Prefs:  req,
 			})
+
 			if err != nil {
 				client.SendJSON(map[string]any{"type": "error", "message": err.Error()})
 				continue
@@ -84,23 +86,28 @@ func ServeWS(hub *Hub, mm *matchmaker.Matchmaker, w http.ResponseWriter, r *http
 					continue
 				}
 
-				roomID := "room_" + client.ID + "_" + partnerClient.ID
-				client.SetPartner(partnerClient, roomID)
-				partnerClient.SetPartner(client, roomID)
+				client.SetPartner(partnerClient)
+				partnerClient.SetPartner(client)
 
-				matchPayload := map[string]any{
+				clientMatchPayload := map[string]any{
 					"type":            "match_found",
-					"roomId":          roomID,
 					"commonInterests": result.CommonInterests,
+					"Country":         result.Partner.Prefs.MyCountry,
 				}
-				client.SendJSON(matchPayload)
-				partnerClient.SendJSON(matchPayload)
+				partnerMatchPayload := map[string]any{
+					"type":            "match_found",
+					"commonInterests": result.CommonInterests,
+					"Country":         req.MyCountry,
+				}
+
+				client.SendJSON(clientMatchPayload)
+				partnerClient.SendJSON(partnerMatchPayload)
 			} else {
 				client.SendJSON(map[string]any{"type": "searching"})
 			}
 
 		// Relay chat messages, reactions, typing indicators, and WebRTC video signaling directly to partner
-		case "chat_message", "react_message", "typing",
+		case "message", "reaction", "typing", "remove-reaction",
 			"call_request", "call_accept", "call_reject", "call_end",
 			"webrtc_offer", "webrtc_answer", "webrtc_ice":
 			if partner := client.GetPartner(); partner != nil {
