@@ -21,6 +21,6 @@ type MatchPrefs struct {
 }
 
 type MatchRequest struct {
-	Type  string     `json:"type"`
+	
 	Prefs MatchPrefs `json:"preferences"`
 }

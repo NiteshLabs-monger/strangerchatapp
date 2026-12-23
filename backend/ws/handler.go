@@ -51,6 +51,7 @@ func ServeWS(hub *Hub, mm *matchmaker.Matchmaker, w http.ResponseWriter, r *http
 
 		var event models.IncomingEvent
 		if err := json.Unmarshal(rawMsg, &event); err != nil {
+			client.SendJSON(map[string]any{"type": "error", "message": "error parsing message"})
 			continue
 		}
 
@@ -60,7 +61,7 @@ func ServeWS(hub *Hub, mm *matchmaker.Matchmaker, w http.ResponseWriter, r *http
 			// If user was already chatting, notify old partner before searching again
 			if oldPartner := client.ClearPartner(); oldPartner != nil {
 				oldPartner.ClearPartner()
-				oldPartner.SendJSON(map[string]any{"type": "partner_disconnected"})
+				oldPartner.SendJSON(map[string]any{"type": "Stranger has disconnected"})
 			}
 
 			var req models.MatchPrefs
