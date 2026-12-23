@@ -7,6 +7,7 @@ import ReactionWrapper from './reactionwrapper.tsx';
 import { useChatStore } from '../store/usechatstore.ts';
 import ConnStatusBar from '../mobilecomponents/connstatusbar.tsx';
 
+
 export default function TextChatRoom() {
   const messages = useChatStore((s) => s.messages);
   const isTyping = useChatStore((s) => s.isTyping);
@@ -14,7 +15,7 @@ export default function TextChatRoom() {
 
   const replyingTo = useChatStore((s) => s.replyingTo);
   const sendDisable = useChatStore((s) => s.sendDisable);
- const WS_URL = "ws://localhost:8080/text"; 
+  const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8080/text';
   
   const disconnect = useChatStore((s) => s.disconnect);
   const sendMessage = useChatStore((s) => s.sendMessage);
