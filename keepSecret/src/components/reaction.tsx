@@ -8,13 +8,33 @@ const Reaction = ({ children, message, onReact, onReply }: reactionProps) => {
     const isUser = message.sender === "user";
 
     const actionButtons = (
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button onClick={() => onReply(message)} title="Reply" className="p-1 rounded-full">
+        <div
+            className={`relative flex items-center gap-1 transition-opacity ${showPicker ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                }`}
+        >
+            <button
+                onClick={() => onReply(message)}
+                title="Reply"
+                className="p-1 rounded-full"
+            >
                 <Reply size={20} className="text-amber-800" />
             </button>
-            <button onClick={() => setShowPicker((v) => !v)} title="React" className="p-1 rounded-full">
+            <button
+                onClick={() => setShowPicker((v) => !v)}
+                title="React"
+                className="p-1 rounded-full"
+            >
                 <FaceSlightlySmiling size={24} className="text-amber-800" />
             </button>
+
+            {showPicker && (
+                <EmojiPickerPopover
+                    onSelect={(emoji) => onReact(message.id, emoji)}
+                    onClose={() => setShowPicker(false)}
+                    positionClass={`top-1/2 -translate-y-1/2 ${isUser ? "right-full mr-2" : "left-full ml-2"
+                        }`}
+                />
+            )}
         </div>
     );
 
@@ -23,16 +43,9 @@ const Reaction = ({ children, message, onReact, onReply }: reactionProps) => {
             {isUser && actionButtons}
             {children}
             {!isUser && actionButtons}
-
-            {showPicker && (
-                <EmojiPickerPopover
-                    onSelect={(emoji) => onReact(message.id, emoji)}
-                    onClose={() => setShowPicker(false)}
-                    positionClass={`${isUser ? "right-35" : "left-35"} -top-3`}
-                />
-            )}
         </>
     );
+    
 };
 
 export default Reaction;

@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import type { Message } from '../../types/type.ts';
+import type { Message ,MatchPreferences} from '../../types/type.ts';
+import {
+    getCountryFromNavigator,
+} from '../../utils/mycountry.ts';
 
 // Safe ID generator for both HTTPS/localhost and local Wi-Fi HTTP on mobile
 const generateId = () =>
@@ -11,7 +14,12 @@ interface ChatState {
     ws: WebSocket | null;
     messages: Message[];
     connStatus: string;
+    partnerCountry: string;
     activeUsers: number;
+    commonInterests: string[];
+    matchPrefs: MatchPreferences;
+    setMatchPrefs: (matchPrefs: MatchPreferences) => void;
+    setCommonInterests: (commonInterests: string[]) => void;
     sendDisable: boolean;
     isTyping: boolean;
     replyingTo: Message | null;
@@ -32,7 +40,21 @@ let typingTimeout: ReturnType<typeof setTimeout> | null = null;
 export const useChatStore = create<ChatState>((set, get) => ({
     ws: null,
     messages: [],
-    connStatus: 'Searching for a stranger...',
+    connStatus: 'Disconnected',
+    commonInterests: [],
+    partnerCountry: '',
+    matchPrefs: {
+        MyGender: 'other',
+        MyAge: 21,
+        MyCountry: getCountryFromNavigator(), // Use the user's country code
+        PreferredGender: 'any',
+        MinAge: 18,
+        MaxAge: 35,
+        PreferredCountry: 'ANY',
+        Interests: [],
+    },
+    setMatchPrefs: (matchPrefs: MatchPreferences) => set({ matchPrefs }),
+    setCommonInterests: (commonInterests: string[]) => set({ commonInterests }),
     activeUsers: 0,
     sendDisable: true,
     isTyping: false,
@@ -49,11 +71,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
         
 
         ws.onopen = () => {
-            set({ connStatus: 'Searching for a stranger...' });
+            set({ connStatus: 'Disconnected ' });
+            
         };
 
         ws.onmessage = (event) => {
-            console.log('DEBUG INCOMING:', event.data);
             if (typeof event.data === 'string') {
                 // 1. Typing indicator ping
                 if (event.data === 'typing') {
@@ -111,9 +133,28 @@ export const useChatStore = create<ChatState>((set, get) => ({
             if (!data) return;
 
             switch (data.type) {
-                case 'online_count':
+                case "match_found":
+                    console.log('Match found data:', data); // Log the received data for debugging
+                    set({
+                        connStatus: "Connected",
+                        commonInterests: Array.isArray(data.commonInterests) ? data.commonInterests : [],
+                        partnerCountry: data.Country ?? "",
+                        sendDisable: false,
+                    });
+                    break;
+
+                case 'active_users':
                     set({ activeUsers: data.count });
                     break;
+
+                case "searching":
+                    set({
+                        connStatus: "Searching",
+                        sendDisable: true,
+                    });
+                    break;
+
+                    
 
                 case 'message':
                     set((state) => ({
@@ -158,13 +199,18 @@ export const useChatStore = create<ChatState>((set, get) => ({
                     break;
 
                 case "Stranger has disconnected":
-                    set((state) => ({
+                    set(() => ({
                         messages: [],
                         isTyping: false,
                         replyingTo: null,
                         sendDisable: true,
-                        connStatus: 'Searching for a stranger...',
+                        connStatus: 'Searching',
                     }));
+                    break;
+
+                case "System: You are still alone in the room":
+                    window.alert("System: You are still alone in the room. Please wait for a stranger to connect.");
+                    break;
 
                 default:
                     console.log('Unknown JSON event:', data);
@@ -178,7 +224,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
             set({
                 ws: null,
                 sendDisable: true,
-                connStatus: 'Disconnected from server.',
+                connStatus: 'Disconnected',
             });
         };
 
@@ -196,6 +242,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
             isTyping: false,
             replyingTo: null,
             sendDisable: true,
+            connStatus: 'Disconnected',
         });
 
         if (ws && ws.readyState !== WebSocket.CLOSED) {
@@ -204,7 +251,6 @@ export const useChatStore = create<ChatState>((set, get) => ({
     },
 
     sendMessage: (textToSend: string) => {
-        console.log('DEBUG SEND:', { textToSend, ws: get().ws, readyState: get().ws?.readyState, sendDisable: get().sendDisable });
         const { ws, replyingTo } = get();
         if (!textToSend.trim()) return;
         if (!ws || ws.readyState !== WebSocket.OPEN) return;
@@ -245,14 +291,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
     sendTyping: () => {
         const { ws } = get();
         if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send('typing');
+            ws.send(JSON.stringify({ type: 'typing', payload: 'ping' }));
         }
     },
 
     skip: () => {
         const { ws } = get();
         if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send('/skip');
+            ws.send(JSON.stringify({ type: 'skip' }));
             set({
                 messages: [],
                 isTyping: false,

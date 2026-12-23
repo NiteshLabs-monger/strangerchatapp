@@ -18,9 +18,9 @@ export default function Navbar(){
                 </span>
             </h1>
 
-            {/* Optional Right Slot (e.g., ConnStatusBar or Nav Links) */}
+           
             <div className="flex items-center gap-2 sm:gap-4">
-                <span className="flex items-center justify-center h-7 min-w-[3.5rem] px-2.5 rounded-full bg-white text-amber-700 font-bold">
+                <span className="flex items-center justify-center h-7 min-w-14 px-2.5 rounded-full bg-white text-amber-700 font-bold">
                     <Circle
                         className={`h-2.5 w-2.5 animate-pulse fill-emerald-500 text-emerald-500`}
                     />

@@ -9,11 +9,11 @@ export const StrangerChatHero: React.FC = () => {
     <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden flex flex-col justify-between">
       {/* Background Glows using custom colors */}
       <div 
-        className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full opacity-20 blur-[120px] pointer-events-none"
+        className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-150 h-150 rounded-full opacity-20 blur-[120px] pointer-events-none"
         style={{ backgroundColor: 'oklch(82.8% 0.189 84.429)' }}
       />
       <div 
-        className="absolute bottom-0 right-[-10%] w-[500px] h-[500px] rounded-full opacity-30 blur-[140px] pointer-events-none"
+        className="absolute bottom-0 right-[-10%] w-125 h-125 rounded-full opacity-30 blur-[140px] pointer-events-none"
         style={{ backgroundColor: '#7b3306' }}
       />
 
@@ -81,7 +81,7 @@ export const StrangerChatHero: React.FC = () => {
           </Link>
         </div>
 
-        {/* Trust Indicators */}
+      
         
       </main>
 

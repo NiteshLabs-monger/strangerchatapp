@@ -1,72 +1,56 @@
 import { useEffect, useRef } from 'react';
 import { TypingIndicator } from './typingBox.tsx';
 import { Link } from 'react-router-dom';
-import { Loader, Circle } from 'lucide-react';
 import { ChatInput } from './chatinput.tsx';
 import { MessageBubble } from './messagearr.tsx';
 import ReactionWrapper from './reactionwrapper.tsx';
-import { useChatStore, useTouchDeviceStore } from '../store/usechatstore.ts';
+import { useChatStore } from '../store/usechatstore.ts';
 import ConnStatusBar from '../mobilecomponents/connstatusbar.tsx';
-import { SmoothCountUp } from '../mobilecomponents/numberanimation.tsx';
 
-export default function ChatRoom() {
+export default function TextChatRoom() {
   const messages = useChatStore((s) => s.messages);
   const isTyping = useChatStore((s) => s.isTyping);
-  const connStatus = useChatStore((s) => s.connStatus);
-  const activeUsers = useChatStore((s) => s.activeUsers);
+ 
+
   const replyingTo = useChatStore((s) => s.replyingTo);
   const sendDisable = useChatStore((s) => s.sendDisable);
-  const isTouchDevice = useTouchDeviceStore((s) => s.isTouchDevice);
-
-  const connect = useChatStore((s) => s.connect);
+ const WS_URL = "ws://localhost:8080/text"; 
+  
   const disconnect = useChatStore((s) => s.disconnect);
   const sendMessage = useChatStore((s) => s.sendMessage);
   const sendTyping = useChatStore((s) => s.sendTyping);
   const skip = useChatStore((s) => s.skip);
   const setReplyingTo = useChatStore((s) => s.setReplyingTo);
   const reactToMessage = useChatStore((s) => s.reactToMessage);
+  const connect = useChatStore((s) => s.connect);
+  
+  
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
+  
+  
   useEffect(() => {
-    // Use VITE_WS_URL from .env or fallback to your backend WebSocket URL
-    const wsUrl =
-      import.meta.env.VITE_WS_URL ;
-    connect(wsUrl);
-    
+    connect(WS_URL);
 
-    return () => {
-      disconnect();
-    };
-  }, [connect, disconnect]);
 
+    return () => disconnect();
+  }, []);
+
+  
+ 
+ 
+  
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
   return (
-    <div className=" h-[100dvh] font-cascadia w-full sm:max-w-6xl bg-amber-400 sm:p-3 rounded-none sm:rounded-lg shadow-md flex flex-col mx-auto overflow-y-auto">
-      {/* ───── Header ───── */}
+    <div className=" h-full font-cascadia w-full sm:max-w-6xl bg-[#e59f1e] sm:p-3 rounded-none sm:rounded-lg shadow-md flex flex-col mx-auto overflow-y-auto">
       
-      {isTouchDevice ? 
-        (<ConnStatusBar />
-      ) : (
-          <header className=" sticky  w-full flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-amber-800 rounded-full  shrink-0">
-            <div className="status flex items-center gap-2 text-[#FFE66D] font-bold min-w-0">
-              <span className="truncate text-sm sm:text-base">{connStatus}</span>
-              {(connStatus.includes('Searching') ||
-                connStatus.includes('disconnected')) && (
-                  <Loader className="animate-spin shrink-0" size={24} />
-                )}
-            </div>
-
-            <div className="bg-white h-10 w-25 rounded-full  text-amber-700 flex gap-1 justify-evenly items-center shrink-0">
-              <Circle className="h-3 w-3 fill-emerald-500 text-emerald-500 animate-pulse" />
-              <span className="text-sm sm:text-base tabular-nums">
-               <SmoothCountUp value={activeUsers} duration={0.5} />
-              </span>
-            </div>
-          </header>)}
+      
+       
+        <ConnStatusBar />
+      
 
       {/* ───── Message feed ───── */}
       <div className="messages flex-1 flex flex-col gap-1 px-2 sm:px-4 py-2  overflow-y-auto scrollbar-none overflow-x-hidden min-h-0">

@@ -13,7 +13,7 @@ export const MessageBubble = ({ message }: MessageProps) => {
       className={`${message.sender === 'user'
           ? 'bg-amber-700 text-amber-300 rounded-br-none'
           : 'bg-white text-amber-700 rounded-bl-none'
-        } rounded-xl flex flex-col justify-center p-2 w-fit`}
+        } rounded-xl flex flex-col justify-center p-2 w-fit  max-w-[90%] break-words shadow-sm`}
     >
       {message.replyTo && (
         <div
@@ -27,7 +27,7 @@ export const MessageBubble = ({ message }: MessageProps) => {
           <div className="text-xs font-bold opacity-80">
             {message.replyTo.sender === 'user' ? 'You' : 'Stranger'}
           </div>
-          <div className="text-sm opacity-90 text-ellipsis overflow-hidden">
+          <div className="text-sm opacity-90 h-5 w-full text-ellipsis overflow-hidden">
             {message.replyTo.content}
           </div>
         </div>

@@ -4,18 +4,19 @@
 @keyframes slideUp { 
     0% { 
         opacity: 0;
-         transform:  scale(0.98); }
+         transform:  translateY(0) scale(0.80); }
           50% 
-          { opacity: 1;
-             transform:  scale(1.2); }
+          { opacity: 0.5;
+             transform:  translateY(-10px) scale(0.95); }
               100% { 
                 opacity: 1;
-                 transform:  scale(1);
+                 transform:  translateY(0) scale(1);
             } }
 
 .animate-slideUp {
     animation: slideUp 0.25s ease-out;
 }
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -146,13 +147,28 @@
 }
 
 @font-face {
-  font-family: 'Cascadia Code';
-  src: url('fonts/CascadiaCode-Bold.ttf') format('truetype');
+  font-family: 'CascadiaCode';
+  src: url('./fonts/CascadiaCode-Bold.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @theme {
-  --font-cascadia: "Cascadia Code", monospace;
+  --font-custom: "CascadiaCode", sans-serif;
+}
+
+/* index.css */
+.keepsecret-amber-bg {
+  background-color: #0c0a09;
+  /* Tailwind stone-950 */
+  background-image:
+    radial-gradient(circle at 50% -10%,
+      rgba(251, 191, 36, 0.14) 0%,
+      /* amber-400 glow */
+      rgba(245, 158, 11, 0.04) 35%,
+      /* amber-500 falloff */
+      transparent 65%),
+    radial-gradient(rgba(251, 191, 36, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
 }

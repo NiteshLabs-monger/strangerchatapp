@@ -13,3 +13,14 @@ export interface reactionProps {
   onReply: (msg: Message) => void; 
 }
 
+
+export interface MatchPreferences {
+  MyGender: 'male' | 'female' | 'other';
+  MyAge: number;
+  MyCountry: string; // e.g., "IN", "US", "UK"
+  PreferredGender: 'any' | 'male' | 'female';
+  MinAge: number;
+  MaxAge: number;
+  PreferredCountry: string; // "ANY" or country code like "IN", "US"
+  Interests: string[];
+}
