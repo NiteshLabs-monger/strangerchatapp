@@ -4,7 +4,6 @@ import { createBrowserRouter} from "react-router-dom";
 import StrangerChatHero from "../components/hero";
 import Navbar from "../components/navbar";
 import RulesSection from "../components/communityrules";
-import { VideoCallOverlay } from "../components/videocall";
 import Chatroom from "../components/chatroom";
 
 

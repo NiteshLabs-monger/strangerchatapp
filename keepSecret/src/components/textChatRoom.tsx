@@ -15,7 +15,8 @@ export default function TextChatRoom() {
 
   const replyingTo = useChatStore((s) => s.replyingTo);
   const sendDisable = useChatStore((s) => s.sendDisable);
-  const WS_URL = import.meta.env.BACKEND_URL ;
+  const WS_URL = import.meta.env.VITE_BACKEND_URL ;
+  console.log("Backend URL:", WS_URL); // Log the backend URL to verify it's being read correctly
   
   const disconnect = useChatStore((s) => s.disconnect);
   const sendMessage = useChatStore((s) => s.sendMessage);
