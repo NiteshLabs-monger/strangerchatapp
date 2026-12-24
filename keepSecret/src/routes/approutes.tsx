@@ -17,10 +17,6 @@ export const router = createBrowserRouter([
   {
     path : "/",
     element : <><Navbar/><StrangerChatHero/><RulesSection/></>
-  },
-  {
-    path: "/video",
-    element: <VideoCallOverlay ws={new WebSocket(import.meta.env.VITE_WS_URL || 'ws://localhost:8080')} isCaller={true} onEndCall={() => {}} />,
   }
 ],);
 

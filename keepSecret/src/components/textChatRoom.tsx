@@ -15,7 +15,7 @@ export default function TextChatRoom() {
 
   const replyingTo = useChatStore((s) => s.replyingTo);
   const sendDisable = useChatStore((s) => s.sendDisable);
-  const WS_URL = import.meta.env.BACKEND_URL || 'ws://localhost:8080/text';
+  const WS_URL = import.meta.env.BACKEND_URL ;
   
   const disconnect = useChatStore((s) => s.disconnect);
   const sendMessage = useChatStore((s) => s.sendMessage);
