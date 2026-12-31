@@ -1,30 +1,33 @@
 import type { Message } from '../../types/type';
 import Reaction from './reaction';
-import SwipeToReply from '../mobilecomponents/swipetoreply';
+import SwipeToReply from '../mobilecomponents/swipetoreply.tsx';
+import { useTouchDeviceStore} from '../store/usechatstore.ts';
 
 interface ReactionWrapperProps {
   message: Message;
-  onReact: (messageId: string, emoji: string) => void;
-  onReply: (msg: Message) => void; 
   children: React.ReactNode;
+  
 }
 
-const ReactionWrapper = ({ message, onReact, onReply, children }: ReactionWrapperProps) => {
-  const isTouchScreen = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+const ReactionWrapper = ({ message,children }: ReactionWrapperProps) => {
+   const isTouch = useTouchDeviceStore((s) => {return s.isTouchDevice})
+   
 
-  if (isTouchScreen) {
+  if (isTouch) {
     return (
-      <SwipeToReply message={message} onReply={onReply} onReact={onReact}>
+      <SwipeToReply message={message} >
         {children}
       </SwipeToReply>
     );
   }
 
   return (
-    <Reaction message={message} onReact={onReact} onReply={onReply}>
+    <Reaction message={message} >
       {children}
     </Reaction>
   );
 };
 
 export default ReactionWrapper;
+
+  

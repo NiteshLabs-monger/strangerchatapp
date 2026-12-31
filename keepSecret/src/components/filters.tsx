@@ -6,9 +6,12 @@ import {useChatStore} from '../store/usechatstore.ts';
 
 
 
+
 interface MatchFiltersProps {
+    handleStartSession?: () => void;
     prefs: MatchPreferences;
     onChange: (updated: MatchPreferences) => void;
+    setShowFilters?: (show: boolean) => void;
 }
 
 const COUNTRIES = [
@@ -22,20 +25,13 @@ const COUNTRIES = [
     { code: 'JP', label: 'Japan' },
 ];
 
-export function MatchFilters({ prefs, onChange }: MatchFiltersProps) {
-     
+export function MatchFilters({ prefs, onChange,setShowFilters }: MatchFiltersProps) {
+    
+    const handleStartSessionFromStore = useChatStore((state) => state.handleStartSession);
     const [tagInput, setTagInput] = useState('');
     const commonInterests = useChatStore((state) => state.commonInterests);
     
     
-    const handleStartSession = () => {
-        const ws = useChatStore.getState().ws;
-        if (ws?.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: "find_match", Payload: prefs }));
-        }
-
-        
-    };
     
    
 
@@ -50,7 +46,7 @@ export function MatchFilters({ prefs, onChange }: MatchFiltersProps) {
     };
 
     return (
-        <div className="w-full max-w-md mx-auto p-4 rounded-sm bg-amber-950/90 border border-amber-500/30 text-white space-y-4 shadow-xl">
+        <div className="w-full max-w-md mx-auto p-4 rounded-sm sm:text-sm md:text bg-amber-950/90 border border-amber-500/30 text-white space-y-4 shadow-xl">
             <div className="flex items-center gap-2 text-sm font-bold text-[#FFE66D]">
                 <SlidersHorizontal size={16} />
                 <span>Match Filters</span>
@@ -91,10 +87,10 @@ export function MatchFilters({ prefs, onChange }: MatchFiltersProps) {
                         />
                     </div>
 
-                    <div>
+                    <div className='gap-2'>
                         <label className="block text-xs text-amber-200/80 mb-1">Country</label>
                        <span className={`fi fi-${prefs.MyCountry.toLowerCase()}`}></span>
-                        <span>{countryCodeToFlag( prefs.MyCountry )}</span>
+                        <span>{ prefs.MyCountry }</span>
                        
                     </div>
                 </div>
@@ -210,7 +206,11 @@ export function MatchFilters({ prefs, onChange }: MatchFiltersProps) {
                 </div>
             </div>
             <button
-                onClick={handleStartSession}
+                onClick={
+                    () => {
+                        handleStartSessionFromStore();
+                         setShowFilters && setShowFilters(false);
+                    }}
                 className="px-4 py-2 w-full text-center bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg transition-colors"
             >
                 find a stranger

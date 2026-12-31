@@ -10,8 +10,8 @@ const ConnStatusBar = () => {
 
   
   return (
-   <div className=" sticky w-full flex justify-center items-center">
-      <div className="inline-flex w-fit items-center justify-center gap-2.5 px-3 py-1.5 mt-0.5 text-sm text-white bg-amber-800 rounded-full backdrop-blur-md">
+   <div className="  sticky w-full flex justify-center items-center">
+      <div className="inline-flex w-fit items-center justify-center gap-2.5 px-3 py-1.5 mt-0.5 text-xs sm:text-sm  text-white bg-amber-800 rounded-full backdrop-blur-md">
         <div className="flex items-center gap-2">
           <Circle
             className={`h-2.5 w-2.5  ${connStatus === 'Connected'
@@ -25,7 +25,7 @@ const ConnStatusBar = () => {
 
         <span className="text-amber-300/60">|</span>
 
-        <span className="flex items-center justify-center h-7 min-w-14 px-2.5 rounded-full bg-white text-amber-700 font-bold">
+        <span className="flex items-center justify-center h-7 min-w-14 p-0.5 rounded-full bg-white text-amber-700 font-bold">
           <SmoothCountUp value={totalUsers} duration={0.5} />
         </span>
       </div>

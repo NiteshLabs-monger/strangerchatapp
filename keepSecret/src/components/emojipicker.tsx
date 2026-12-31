@@ -1,21 +1,44 @@
 
+import { useChatStore } from "../store/usechatstore";
 
-export const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '😮', '😢', '🎉', '💡', '💯', '💀', '🚀', '✨'];
+
+
+const QUICK_EMOJIS = [
+  // Top Reactions & Laughing
+  '😂', '🤣', '😭', '😅', '😊', '😁', '😄', '😃', '😀', '🙂',
+  '😉', '😎', '😍', '🥰', '😘', '🤩', '😇', '🤗', '😋', '😜',
+
+  // Emotions & Expressions
+  '🤔', '🙄', '😏', '😔', '😢', '😡', '😱', '😳', '🤯', '😴',
+  '😌', '😒', '🤭', '🫣', '😬', '😮‍💨', '🫠', '💀', '👀', '🙈',
+
+  // Hearts & Love
+  '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '💕', '💞',
+  '💓', '💗', '💖', '❣️', '💔', '❤️‍🔥', '🫶',
+
+  // Hands & Gestures
+  '👍', '👎', '🙏', '👏', '🙌', '👌', '✌️', '🤝', '💪', '👋',
+  '🤷', '🤦', '👉', '👇', '☝️',
+
+  // Hype, Celebration & Symbols
+  '🔥', '✨', '🎉', '💯', '✅', '🚀', '💡', '🎶', '🌟', '💥',
+  '‼️', '🌹', '🌸', '☀️', '🌙',
+] 
 
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
   onClose: () => void;
-  positionClass?: string; // Positioning adjustments (e.g., above or below)
+  
 }
 
 
-export const EmojiPickerPopover = ({ onSelect, onClose, positionClass = "bottom-10 left-0" }: EmojiPickerProps) => {
-  return (
-    <>
-      {/* Click outside backdrop */}
-      <div className="fixed inset-0 " onClick={onClose} />
+export const EmojiPickerPopover = ({ onSelect, onClose}: EmojiPickerProps) => {
 
-      <div className={`absolute z-50 animate-popover-in  p-2 bg-amber-800   rounded-xl shadow-xl grid grid-cols-6 gap-1 w-52 backdrop-blur-md ${positionClass}`}>
+    return (
+    <>
+      
+
+      <div className={` rounded-xl  bg-amber-900 grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-1.5 max-h-60 overflow-y-auto p-2`}>
         {QUICK_EMOJIS.map((emoji) => (
           <button
             key={emoji}
@@ -23,6 +46,8 @@ export const EmojiPickerPopover = ({ onSelect, onClose, positionClass = "bottom-
             onClick={() => {
               onSelect(emoji);
               onClose();
+              console.log("recieved emoji")
+
             }}
             className="p-1.5 rounded-md text-xl transition-transform hover:scale-125 active:scale-95 text-center"
           >

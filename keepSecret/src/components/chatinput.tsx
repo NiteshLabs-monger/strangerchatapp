@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { EmojiPickerPopover } from './emojipicker';
-import {useTouchDeviceStore} from '../store/usechatstore.ts';
+import {useChatStore, useTouchDeviceStore} from '../store/usechatstore.ts';
 
 interface ChatInputProps {
   onSend: (text: string) => void;
@@ -11,8 +10,10 @@ interface ChatInputProps {
 export const ChatInput = ({ onSend, onChange, sendDisable }: ChatInputProps) => {
   const MAXWORDS = 50;
   const [text, setText] = useState('');
-  const [showPicker, setShowPicker] = useState(false);
+  const emoji = useChatStore(s => s.inputemoji)
+  const setShowPicker =useChatStore(s => s.toggleshowPicker)
   const inputRef = useRef<HTMLInputElement>(null);
+   
 
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -20,12 +21,17 @@ export const ChatInput = ({ onSend, onChange, sendDisable }: ChatInputProps) => 
     onChange(val); // Triggers your WebSocket "typing" event
   };
 
-  const handleEmojiSelect = (emoji: string) => {
+  if(emoji){
     const newText = text + emoji;
     setText(newText);
     onChange(newText);
     inputRef.current?.focus();
-  };
+
+
+  }
+  
+    
+  
 
 
   const handleSendAction = () => {
@@ -47,22 +53,17 @@ export const ChatInput = ({ onSend, onChange, sendDisable }: ChatInputProps) => 
 
   return (
     <div className="relative flex items-center gap-2 flex-1">
-      {useTouchDeviceStore.getState().isTouchDevice ? "" : (<div className="relative">
+      {useTouchDeviceStore.getState().isTouchDevice ? "" : (
+        <div className="relative">
         <button
           type="button"
-          onClick={() => setShowPicker(!showPicker)}
+          onClick={() => setShowPicker()}
           className="p-2 hover:bg-amber-500 rounded-full text-lg transition-colors"
         >
           😊
         </button>
 
-        {showPicker && (
-          <EmojiPickerPopover
-            onSelect={handleEmojiSelect}
-            onClose={() => setShowPicker(false)}
-            positionClass="-top-28 -left-12"
-          />
-        )}
+        
       </div>)}
 
       <input

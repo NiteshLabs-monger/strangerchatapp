@@ -23,6 +23,15 @@ interface ChatState {
     sendDisable: boolean;
     isTyping: boolean;
     replyingTo: Message | null;
+    reactingToMessageId: string | null;
+    setReactingToMessageId: (id: string | null) => void;
+    showPicker :boolean;
+    toggleshowPicker : () => void;
+    inputemoji:string;
+    setinputemoji: (emoji:string) => void;
+    setreactionpicker: (message:any) => void;
+    
+
 
     // Actions
     connect: (url: string) => void;
@@ -33,6 +42,8 @@ interface ChatState {
     setReplyingTo: (msg: Message | null) => void;
     reactToMessage: (messageId: string, emoji: string) => void;
     removeReaction: (messageId: string) => void;
+    handleStartSession: () => void;
+    
 }
 
 let typingTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -42,7 +53,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     messages: [],
     connStatus: 'Disconnected',
     commonInterests: [],
-    partnerCountry: '',
+    partnerCountry: '🌐',
     matchPrefs: {
         MyGender: 'other',
         MyAge: 21,
@@ -59,6 +70,25 @@ export const useChatStore = create<ChatState>((set, get) => ({
     sendDisable: true,
     isTyping: false,
     replyingTo: null,
+    reactingToMessageId: null,
+    setReactingToMessageId: (id: string | null) => set({ reactingToMessageId: id }),
+    showPicker: false,
+    toggleshowPicker: () => set((state) => ({ showPicker: !state.showPicker })),
+    inputemoji: "",
+    setinputemoji: (emoji: string) => set({ inputemoji: emoji }),
+    setreactionpicker: (message: Message) => {
+        const { showPicker, reactingToMessageId, setReactingToMessageId } = get();
+        console.log("entered setreactionpicker", message.id);
+
+        if (showPicker && reactingToMessageId === message.id) {
+            setReactingToMessageId(null);
+            set({ showPicker: false });
+        } else {
+            setReactingToMessageId(message.id);
+            set({ showPicker: true });
+            console.log("new id", message.id);
+        }
+    },
 
     connect: (url: string) => {
         // Prevent duplicate connections in React StrictMode
@@ -133,8 +163,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
             if (!data) return;
 
             switch (data.type) {
+                case 'typing':
+                    set({ isTyping: true });
+                    if (typingTimeout) clearTimeout(typingTimeout);
+                    typingTimeout = setTimeout(() => set({ isTyping: false }), 2000);
+                    break;
+                    
                 case "match_found":
-                    console.log('Match found data:', data); // Log the received data for debugging
+                     // Log the received data for debugging
                     set({
                         connStatus: "Connected",
                         commonInterests: Array.isArray(data.commonInterests) ? data.commonInterests : [],
@@ -205,6 +241,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                         replyingTo: null,
                         sendDisable: true,
                         connStatus: 'Searching',
+                        partnerCountry: '🌐'
                     }));
                     break;
 
@@ -225,6 +262,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                 ws: null,
                 sendDisable: true,
                 connStatus: 'Disconnected',
+
             });
         };
 
@@ -243,6 +281,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
             replyingTo: null,
             sendDisable: true,
             connStatus: 'Disconnected',
+            partnerCountry: '🌐'
         });
 
         if (ws && ws.readyState !== WebSocket.CLOSED) {
@@ -291,7 +330,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     sendTyping: () => {
         const { ws } = get();
         if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: 'typing', payload: 'ping' }));
+            ws.send(JSON.stringify({ type: 'typing' }));
         }
     },
 
@@ -339,7 +378,15 @@ export const useChatStore = create<ChatState>((set, get) => ({
         }));
 
         ws.send(JSON.stringify({ type: 'remove-reaction', messageId }));
+
     },
+
+    handleStartSession: () => {
+        const { ws, matchPrefs } = get();
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        ws.send(JSON.stringify({ type: "find_match", Payload: matchPrefs }));
+    }
+
 }));
 
 export const useTouchDeviceStore = create<{ isTouchDevice: boolean; setIsTouchDevice: (value: boolean) => void }>((set) => ({

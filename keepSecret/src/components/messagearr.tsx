@@ -10,10 +10,10 @@ export const MessageBubble = ({ message }: MessageProps) => {
 
   return (
     <div
-      className={`${message.sender === 'user'
-          ? 'bg-amber-700 text-amber-300 rounded-br-none'
-          : 'bg-white text-amber-700 rounded-bl-none'
-        } rounded-xl flex flex-col justify-center p-2 w-fit  max-w-[90%] break-words shadow-sm`}
+      className={`relative rounded-xl flex flex-col p-2.5  w-fit max-w-[40%] wrap-break-word shadow-sm ${message.sender === 'user'
+          ? 'bg-amber-700 text-amber-300 rounded-tr-none before:content-[""] before:absolute before:top-0 before:-right-2 before:border-t-8 before:border-t-amber-700 before:border-r-8 before:border-r-transparent'
+          : 'bg-white text-amber-700 rounded-tl-none before:content-[""] before:absolute before:top-0 before:-left-2 before:border-t-8 before:border-t-white before:border-l-8 before:border-l-transparent'
+        }`}
     >
       {message.replyTo && (
         <div
@@ -34,7 +34,7 @@ export const MessageBubble = ({ message }: MessageProps) => {
       )}
 
       
-        <p className="text-sm sm:text-base  ">
+        <p className="text-sm w-full ">
           {message.content}
         </p>
     
