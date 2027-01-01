@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { SlidersHorizontal, X, Globe } from 'lucide-react';
 import type { MatchPreferences } from '../../types/type.ts';
-import { countryCodeToFlag } from '../../utils/mycountry.ts';
 import {useChatStore} from '../store/usechatstore.ts';
 
 
