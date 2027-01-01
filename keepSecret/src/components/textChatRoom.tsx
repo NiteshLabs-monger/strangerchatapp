@@ -50,10 +50,9 @@ export default function TextChatRoom() {
     console.log("entersd input or react")
     if(reacttomessageID){
       console.log( reacttomessageID, emoji );
-     reactToMessage(reacttomessageID,emoji)
-     return
+      reactToMessage(reacttomessageID,emoji)
+      return
     }
-    
      setemoji(emoji)
   }
   
@@ -128,7 +127,7 @@ export default function TextChatRoom() {
       
       
         <div
-          className={`expand-box relative z-50 ${showPicker ? 'open pointer-events-auto' : 'pointer-events-none'
+          className={`expand-box relative z-50 scrollbar-none ${showPicker ? 'open pointer-events-auto' : 'pointer-events-none'
             }`}
         >
           <div className="expand-box-inner">

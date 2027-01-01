@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef,useEffect } from 'react';
 import {useChatStore, useTouchDeviceStore} from '../store/usechatstore.ts';
 
 interface ChatInputProps {
@@ -10,7 +10,8 @@ interface ChatInputProps {
 export const ChatInput = ({ onSend, onChange, sendDisable }: ChatInputProps) => {
   const MAXWORDS = 50;
   const [text, setText] = useState('');
-  const emoji = useChatStore(s => s.inputemoji)
+  const inputemoji = useChatStore(s => s.inputemoji)
+  const setinputemoji = useChatStore(s => s.setinputemoji)
   const setShowPicker =useChatStore(s => s.toggleshowPicker)
   const inputRef = useRef<HTMLInputElement>(null);
    
@@ -21,15 +22,12 @@ export const ChatInput = ({ onSend, onChange, sendDisable }: ChatInputProps) => 
     onChange(val); // Triggers your WebSocket "typing" event
   };
 
-  if(emoji){
-    const newText = text + emoji;
-    setText(newText);
-    onChange(newText);
-    inputRef.current?.focus();
 
-
-  }
-  
+  useEffect(() => {
+    if (!inputemoji) return;
+    setText((prev) => prev + inputemoji);
+    setinputemoji("");
+  }, [inputemoji, setinputemoji]);
     
   
 

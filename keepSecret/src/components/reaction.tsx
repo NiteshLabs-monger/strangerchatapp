@@ -1,4 +1,4 @@
-import { useState } from "react";
+
 import { Reply, FaceSlightlySmiling } from "lucide-react";
 import {  type reactionProps } from '../../types/type';
 import { useChatStore } from '../store/usechatstore';
@@ -21,9 +21,9 @@ const Reaction = ({ children, message}: reactionProps) => {
                 <Reply size={20} className="text-amber-800" />
             </button>
             <button
-                onClick={() => {
-                    reactionPicker(message.id),
-                console.log(message)}}
+                onClick={() => 
+                    reactionPicker(message)
+                }
                 title="React"
                 className="p-1 rounded-full"
             >

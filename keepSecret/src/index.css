@@ -15,14 +15,14 @@
 }
 
 .expand-box-content>* {
-  opacity: 0;
+  
   transform: translateY(6px);
   transition: opacity 0.2s ease-out, transform 0.2s ease-out;
   transition-delay: 0s;
 }
 
 .expand-box.open .expand-box-content>* {
-  opacity: 1;
+  
   transform: translateY(0);
   transition-delay: 0.2s;
 }

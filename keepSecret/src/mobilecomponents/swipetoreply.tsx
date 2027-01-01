@@ -19,7 +19,6 @@ export default function WhatsAppMessageWrapper({
   const [isSwiping, setIsSwiping] = useState(false);
   
   const onReply = useChatStore((s) => { return s.setReplyingTo})
-  const setReactingToMessageId = useChatStore((s) => s.setReactingToMessageId);
   
   const isTouchDevice = useTouchDeviceStore((s) => {return s.isTouchDevice})
   const reactPicker = useChatStore(s=> s.setreactionpicker)
@@ -46,7 +45,7 @@ export default function WhatsAppMessageWrapper({
 
     longPressTimer.current = window.setTimeout(() => {
       isLongPressActive.current = true;
-      reactPicker(message.id)
+      reactPicker(message)
       if (navigator.vibrate) navigator.vibrate(40);
     }, 500);
   };
